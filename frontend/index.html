@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biblioteca Escolar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="header" role="banner">
+    <div class="header__brand" aria-label="Título do sistema">📚 Biblioteca Escolar</div>
+    <div class="header__search">
+      <label for="searchInput" class="sr-only">Buscar por título ou autor</label>
+      <input id="searchInput" type="search" placeholder="Buscar por título ou autor..." aria-label="Campo de busca por título ou autor" />
+      <button id="btnSearch" class="btn" aria-label="Executar busca">Buscar</button>
+    </div>
+    <div class="header__actions">
+      <button id="btnNewBook" class="btn btn--accent" aria-haspopup="dialog" aria-controls="modalBook" aria-expanded="false">+ Novo Livro (Alt+N)</button>
+      <button id="btnExport" class="btn" aria-label="Exportar lista">Exportar CSV/JSON</button>
+      <button id="btnTheme" class="btn" aria-pressed="false" aria-label="Alternar tema claro/escuro">🌗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Filtros">
+      <h2 class="sidebar__title">Filtros</h2>
+      <div class="field">
+        <label for="filterGenero">Gênero</label>
+        <select id="filterGenero" aria-label="Filtrar por gênero">
+          <option value="">Todos</option>
+          <option>Romance</option>
+          <option>Fantasia</option>
+          <option>Ficção</option>
+          <option>Técnico</option>
+          <option>Biografia</option>
+          <option>Didático</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filterAno">Ano</label>
+        <input id="filterAno" type="number" min="1900" max="2100" placeholder="Ex.: 2008" aria-label="Filtrar por ano" />
+      </div>
+      <div class="field">
+        <label for="filterStatus">Status</label>
+        <select id="filterStatus" aria-label="Filtrar por status">
+          <option value="">Todos</option>
+          <option value="disponivel">Disponível</option>
+          <option value="emprestado">Emprestado</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sortBy">Ordenar por</label>
+        <select id="sortBy" aria-label="Ordenar por">
+          <option value="titulo">Título</option>
+          <option value="ano">Ano</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sortDir">Direção</label>
+        <select id="sortDir" aria-label="Direção da ordenação">
+          <option value="asc">Crescente</option>
+          <option value="desc">Decrescente</option>
+        </select>
+      </div>
+      <button id="btnApplyFilters" class="btn" aria-label="Aplicar filtros">Aplicar</button>
+      <button id="btnClearFilters" class="btn btn--ghost" aria-label="Limpar filtros">Limpar</button>
+      <div class="stats" aria-live="polite"></div>
+    </aside>
+
+    <main id="main" class="main" tabindex="-1">
+      <section aria-labelledby="listHeading">
+        <div class="list__header">
+          <h2 id="listHeading">Catálogo</h2>
+          <div class="pagination">
+            <button id="prevPage" class="btn" aria-label="Página anterior">◀</button>
+            <span id="pageInfo" aria-live="polite">Página 1</span>
+            <button id="nextPage" class="btn" aria-label="Próxima página">▶</button>
+          </div>
+        </div>
+        <div id="bookList" class="grid" role="list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Livro -->
+  <dialog id="modalBook" aria-labelledby="modalBookTitle">
+    <form id="bookForm" method="dialog">
+      <h3 id="modalBookTitle">Novo Livro</h3>
+      <input type="hidden" id="bookId" />
+      <div class="field">
+        <label for="titulo">Título*</label>
+        <input id="titulo" name="titulo" type="text" required minlength="3" maxlength="90" />
+      </div>
+      <div class="field">
+        <label for="autor">Autor*</label>
+        <input id="autor" name="autor" type="text" required />
+      </div>
+      <div class="field">
+        <label for="ano">Ano*</label>
+        <input id="ano" name="ano" type="number" min="1900" max="2100" required />
+      </div>
+      <div class="field">
+        <label for="genero">Gênero</label>
+        <select id="genero" name="genero">
+          <option>Romance</option>
+          <option>Fantasia</option>
+          <option>Ficção</option>
+          <option>Técnico</option>
+          <option>Biografia</option>
+          <option>Didático</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="isbn">ISBN</label>
+        <input id="isbn" name="isbn" type="text" />
+      </div>
+      <div class="field">
+        <label for="status">Status*</label>
+        <select id="status" name="status" required>
+          <option value="disponivel">disponível</option>
+          <option value="emprestado">emprestado</option>
+        </select>
+      </div>
+      <menu>
+        <button class="btn btn--ghost" value="cancel">Cancelar</button>
+        <button id="saveBook" class="btn btn--accent" value="default">Salvar</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <!-- Modal Empréstimo -->
+  <dialog id="modalEmprestimo" aria-labelledby="modalEmprestimoTitle">
+    <form id="emprestimoForm" method="dialog">
+      <h3 id="modalEmprestimoTitle">Empréstimo/Devolução</h3>
+      <p id="emprestimoInfo"></p>
+      <menu>
+        <button class="btn btn--ghost" value="cancel">Fechar</button>
+        <button id="btnEmprestar" class="btn">Emprestar</button>
+        <button id="btnDevolver" class="btn">Devolver</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./scripts.js" type="module"></script>
+</body>
+</html>

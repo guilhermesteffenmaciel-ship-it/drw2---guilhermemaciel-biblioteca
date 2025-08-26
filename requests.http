@@ -1,0 +1,40 @@
+### Thunder Client / .http examples
+GET http://127.0.0.1:8000/health
+
+### listar com filtros
+GET http://127.0.0.1:8000/livros?search=python&status=disponivel
+
+### criar
+POST http://127.0.0.1:8000/livros
+Content-Type: application/json
+
+{
+  "titulo": "Novo Livro de Teste",
+  "autor": "Autor Teste",
+  "ano": 2023,
+  "genero": "Técnico",
+  "isbn": "123-456",
+  "status": "disponivel"
+}
+
+### atualizar
+PUT http://127.0.0.1:8000/livros/1
+Content-Type: application/json
+
+{
+  "titulo": "Atualizado",
+  "autor": "Autor Teste",
+  "ano": 2022,
+  "genero": "Romance",
+  "isbn": null,
+  "status": "disponivel"
+}
+
+### emprestar
+POST http://127.0.0.1:8000/livros/1/emprestar
+
+### devolver
+POST http://127.0.0.1:8000/livros/1/devolver
+
+### excluir
+DELETE http://127.0.0.1:8000/livros/1
